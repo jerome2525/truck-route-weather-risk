@@ -30,6 +30,7 @@ input:focus-visible, button:focus-visible { outline: 2px solid #2b8bd0; outline-
 input:disabled { background: #f0f2f5; }
 .row { display: flex; gap: 10px; }
 .combo { position: relative; }
+.combo input { padding-right: 30px; text-overflow: ellipsis; }
 .check { position: absolute; right: 10px; top: 8px; color: #2e9e5b; font-weight: 700; }
 .options { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none;
   background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); max-height: 260px; overflow: auto; }

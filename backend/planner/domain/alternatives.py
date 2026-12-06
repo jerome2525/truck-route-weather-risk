@@ -46,10 +46,12 @@ def side_candidates(origin, destination, cities, per_side=2):
         ranked = [dict(c, label=f"{c['name']}, {c['state']}") for _, c in sorted(found[name], key=lambda t: t[0])]
         if not ranked:    # no city: step sideways from the midpoint (the routing API snaps it to a road)
             ranked = []
+            vx, vy = sign * nx, sign * ny       # which way this side points on the map (x east, y north)
+            compass = ('east' if vx > 0 else 'west') if abs(vx) >= abs(vy) else ('north' if vy > 0 else 'south')
             for share in SYNTHETIC_OFFSETS:     # a second, wider step in case the first lands in water or on the same road
                 mx, my = dx / 2 + sign * nx * length * share, dy / 2 + sign * ny * length * share
                 lat = lat0 + my / MILES_PER_DEG_LAT
                 lng = lng0 + mx / (MILES_PER_DEG_LAT * math.cos(math.radians(lat0)))
-                ranked.append({'lat': lat, 'lng': lng, 'label': f'{name} detour point'})
+                ranked.append({'lat': lat, 'lng': lng, 'label': f'a detour to the {compass}'})
         result[name] = ranked[:per_side]
     return result
