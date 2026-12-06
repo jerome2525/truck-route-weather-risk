@@ -4,10 +4,19 @@ from django.core.cache import cache
 
 from planner.integrations.openmeteo import fetch_hourly
 
+# Open-Meteo's free tier counts every coordinate as one call (600 a minute), and its models are about 7-11 km
+# (0.1 degree) wide. Snapping to 0.1 degree loses nothing real, and lets neighbouring checkpoints, the three
+# routes and the heatmap grid share forecast points.
+SNAP_DECIMALS = 1
+
+
+def snap(lat, lng):
+    return (round(lat, SNAP_DECIMALS), round(lng, SNAP_DECIMALS))
+
 
 def forecasts(points, start_date, end_date):
-    """{(lat, lng): series} for rounded points. Only points missing from the cache are requested, in one batch."""
-    wanted = {(round(lat, 2), round(lng, 2)) for lat, lng in points}
+    """{(lat, lng): series} for snapped points. Only points missing from the cache are requested, in one batch."""
+    wanted = {snap(lat, lng) for lat, lng in points}
     result, missing = {}, []
     for p in wanted:
         hit = cache.get(f'wx:{p[0]}:{p[1]}:{start_date}:{end_date}')

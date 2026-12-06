@@ -52,7 +52,7 @@ GEOCODER_URL = 'https://photon.komoot.io/api/'
 WEATHER_URL = 'https://api.open-meteo.com/v1/forecast'
 HTTP_USER_AGENT = 'TruckWeatherRoutePlanner/1.0 (take-home assessment)'   # Photon rejects requests without one
 
-HEATMAP_MAX_POINTS = 240           # grid size cap: keeps the single payload and the weather calls small
+HEATMAP_MAX_POINTS = 120           # grid size cap: keeps the payload small and the free weather quota (600 calls/min) safe
 HEATMAP_HOURS = 48
 
 LOGGING = {

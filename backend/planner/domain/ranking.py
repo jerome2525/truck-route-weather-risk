@@ -58,10 +58,15 @@ def explain(ranked):
     elif k_best[3] != k_other[3]:
         why = (f'lowest average risk ({best.average_risk:.2f} vs {other.average_risk:.2f} '
                f'on Route {other.route_id})')
-    elif best.route_id == fastest.route_id:
-        return f'Route {best.route_id}: all routes have the same weather risk, and this one is the fastest.'
     else:
-        return f'Route {best.route_id}: all routes have the same weather risk.'
+        # Same weather risk as the runner-up: travel time decided it.
+        if all(sort_key(s)[:4] == k_best[:4] for s in ranked):
+            return f'Route {best.route_id}: all routes have the same weather risk, and this one is the fastest.'
+        gap = round(other.minutes) - round(best.minutes)
+        if gap <= 0:
+            return f'Route {best.route_id}: same weather risk and travel time as Route {other.route_id}.'
+        return (f'Route {best.route_id}: same weather risk as Route {other.route_id}, '
+                f'but {_minutes(gap)} faster.')
 
     if round(best.minutes) > round(fastest.minutes):
         extra = (f', only {_minutes(best.minutes - fastest.minutes)} slower than the fastest '

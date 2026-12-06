@@ -17,8 +17,8 @@ class WeatherError(Exception):
 
 def _fetch_chunk(points, start_date, end_date):
     params = {
-        'latitude': ','.join(f'{lat:.2f}' for lat, _ in points),
-        'longitude': ','.join(f'{lng:.2f}' for _, lng in points),
+        'latitude': ','.join(f'{lat:.1f}' for lat, _ in points),
+        'longitude': ','.join(f'{lng:.1f}' for _, lng in points),
         'hourly': 'wind_speed_10m,rain,showers,snowfall',
         'wind_speed_unit': 'mph', 'precipitation_unit': 'inch',     # the risk rules are in mph and inches
         'timezone': 'UTC', 'start_date': start_date, 'end_date': end_date,
@@ -31,7 +31,7 @@ def _fetch_chunk(points, start_date, end_date):
         raise WeatherError(f'Weather service unreachable: {exc.__class__.__name__}')
     log.info('Open-Meteo: %d points -> %s in %.2f s', len(points), r.status_code, time.perf_counter() - started)
     if r.status_code == 429:
-        raise WeatherError('Weather rate limit reached (free tier). Try again in a minute.')
+        raise WeatherError('The free weather service is busy (rate limit reached). Wait a minute and search again.')
     if r.status_code != 200:
         raise WeatherError('The weather service rejected the request.')
     data = r.json()
@@ -41,7 +41,7 @@ def _fetch_chunk(points, start_date, end_date):
 def fetch_hourly(points, start_date, end_date):
     """{(lat, lng): {'start': datetime, 'wind': [mph], 'rain': [in/hr], 'snow': [in/hr]}} for each point.
 
-    `points` are (lat, lng) rounded to 2 decimals. Values are None where the forecast has a gap.
+    `points` are (lat, lng) snapped to 0.1 degree. Values are None where the forecast has a gap.
     Rain is rain + showers; snow is the snowfall of that hour; wind is the 10 m sustained wind.
     """
     chunks = [points[i:i + CHUNK] for i in range(0, len(points), CHUNK)]

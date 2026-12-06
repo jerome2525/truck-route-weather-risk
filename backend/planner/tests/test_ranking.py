@@ -58,6 +58,10 @@ class ExplainTests(SimpleTestCase):
         ranked = rank([score('A', minutes=600), score('B', minutes=700)])
         self.assertIn('same weather risk', explain(ranked))
 
+    def test_tie_with_the_runner_up_but_not_with_every_route(self):
+        ranked = rank([score('A', minutes=600), score('B', minutes=650), score('C', severe=20, minutes=500)])
+        self.assertEqual(explain(ranked), 'Route A: same weather risk as Route B, but 50 min faster.')
+
     def test_no_travel_reason(self):
         ranked = rank([score('A', no_travel=12), score('B', minutes=900)])
         self.assertIn('avoids No Travel weather', explain(ranked))

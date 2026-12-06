@@ -94,7 +94,7 @@ class PlanApiTests(SimpleTestCase):
         self.assertEqual(h['hours'], 49)
         self.assertEqual(len(h['points']), len(h['levels']))
         self.assertTrue(all(len(row) == 49 for row in h['levels']))
-        self.assertLessEqual(len(h['points']), 240)
+        self.assertLessEqual(len(h['points']), 120)
 
     def test_weather_is_requested_in_one_batched_call(self):
         with patch('planner.services.routes.fetch_route', side_effect=fake_fetch_route), \

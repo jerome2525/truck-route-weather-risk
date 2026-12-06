@@ -16,7 +16,7 @@ from planner.domain.grid import corridor_grid
 from planner.domain.ranking import RouteScore, explain, rank
 from planner.domain.risk import LEVEL_NAMES, assess, miles_by_level
 from planner.services.routes import get_routes
-from planner.services.weather import forecasts, reading_at
+from planner.services.weather import forecasts, reading_at, snap
 
 log = logging.getLogger(__name__)
 FORECAST_MAX_DAYS_AHEAD = 15      # Open-Meteo serves about 16 days
@@ -24,10 +24,6 @@ FORECAST_MAX_DAYS_AHEAD = 15      # Open-Meteo serves about 16 days
 
 def _ms(since):
     return round((time.perf_counter() - since) * 1000, 1)
-
-
-def _round_point(lat, lng):
-    return (round(lat, 2), round(lng, 2))
 
 
 def plan(origin, destination, departure, load_lb, interval):
@@ -63,13 +59,17 @@ def plan(origin, destination, departure, load_lb, interval):
     dep_hour = (departure + timedelta(minutes=30)).replace(minute=0, second=0, microsecond=0)
     last_eta = max(cp['eta'] for cps in all_checkpoints for cp in cps)
     window_end = max(dep_hour + timedelta(hours=settings.HEATMAP_HOURS), last_eta + timedelta(hours=1))
+    # The window is rounded out (yesterday .. today+3/7/15 days) so searches on the same day reuse cached points
+    # whatever departure time or load the user picks.
     today = datetime.now(timezone.utc).date()
-    start_date = max(dep_hour.date(), today - timedelta(days=1))
-    end_date = min(window_end.date(), today + timedelta(days=FORECAST_MAX_DAYS_AHEAD))
+    days_needed = (window_end.date() - today).days
+    days_ahead = next((d for d in (3, 7, FORECAST_MAX_DAYS_AHEAD) if days_needed <= d), FORECAST_MAX_DAYS_AHEAD)
+    start_date = today - timedelta(days=1)
+    end_date = today + timedelta(days=days_ahead)
 
     t = time.perf_counter()
-    points = {_round_point(cp['lat'], cp['lng']) for cps in all_checkpoints for cp in cps}
-    points |= {_round_point(lat, lng) for lat, lng in grid}
+    points = {snap(cp['lat'], cp['lng']) for cps in all_checkpoints for cp in cps}
+    points |= {snap(lat, lng) for lat, lng in grid}
     series = forecasts(sorted(points), start_date.isoformat(), end_date.isoformat())
     timings['weather_ms'] = _ms(t)
 
@@ -81,7 +81,7 @@ def plan(origin, destination, departure, load_lb, interval):
         route_id = 'ABC'[n]
         checkpoints, levels = [], []
         for i, cp in enumerate(cps, start=1):
-            reading = reading_at(series[_round_point(cp['lat'], cp['lng'])], cp['eta'])
+            reading = reading_at(series[snap(cp['lat'], cp['lng'])], cp['eta'])
             item = {'number': i, 'mile': round(cp['mile'], 1), 'lat': round(cp['lat'], 4), 'lng': round(cp['lng'], 4),
                     'eta': cp['eta'].isoformat(), 'is_destination': i == len(cps)}
             if reading is None:
@@ -128,7 +128,7 @@ def plan(origin, destination, departure, load_lb, interval):
     t = time.perf_counter()
     heat_levels = []
     for lat, lng in grid:
-        s = series[_round_point(lat, lng)]
+        s = series[snap(lat, lng)]
         row = []
         for hour in range(settings.HEATMAP_HOURS + 1):
             reading = reading_at(s, dep_hour + timedelta(hours=hour))
