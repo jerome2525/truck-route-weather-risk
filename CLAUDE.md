@@ -10,7 +10,7 @@ recommendation logic, 40% UI/map/heatmap smoothness, 15% code quality, 5% docs +
 and clarity over extra features. Limit was 4 days / 16 work hours. Deliverables: GitHub repo, hosted app, 5-10 min Loom.
 
 ## Status
-- DONE: backend (51 tests, `cd backend && python manage.py test`), frontend, README, render.yaml, vercel.json.
+- DONE: backend (51 tests, `cd backend && python manage.py test`), frontend, README, railway.json (backend + frontend), vercel.json (optional).
 - VERIFIED LIVE (2026-12-06): Chicago->Denver, Dallas->Atlanta (real severe/no-travel weather), Chicago->Cleveland.
   Browser flow checked in headless Chrome: autocomplete, submit, 3 cards, heatmap slider, popup, toggle, offline error.
 - NOT DONE: GitHub remote/push (user creates the repo), hosted deployment (needs the user's Render/Vercel accounts),
@@ -62,5 +62,7 @@ cd frontend && npm run dev                                                      
 
 ## Next steps
 1. User creates the GitHub repo (suggested name `truck-route-weather-risk`); add remote, push `main`.
-2. Deploy: Render (Blueprint, `render.yaml`) then Vercel (root dir `frontend`, `VITE_API_URL`), then set `CORS_ALLOWED_ORIGINS`.
+2. Deploy on Railway (user's choice): two services from one repo, root dirs `backend` and `frontend`; steps are in README "Deploy on Railway".
+   Env: backend `ORS_API_KEY`, `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, `DJANGO_ALLOWED_HOSTS=.up.railway.app`, `CORS_ALLOWED_ORIGINS`; frontend `VITE_API_URL` (build time).
+   Railway has no permanent free plan (trial credit): the user decided to use it.
 3. Re-check a bad-weather demo trip right before recording (forecasts change hourly), then record the Loom.

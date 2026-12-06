@@ -152,14 +152,22 @@ and level), `recommendation` (route id and reason), `heatmap` (points and a leve
   uncached trips within one minute can hit the limit. The app then says so and asks to retry. OpenRouteService allows
   40 requests a minute and 2,000 a day; a plan uses 3.
 
-## Deploy (free)
+## Deploy on Railway
 
-**API on Render** (`render.yaml` is in the repo): New + > Blueprint > pick this repo. Add `ORS_API_KEY` and, once the
-frontend exists, `CORS_ALLOWED_ORIGINS=https://<your-app>.vercel.app`. The free instance sleeps when idle, so the
-first request after a pause takes about 30-50 s.
+Both parts deploy from this one repo as two Railway services. Railway gives trial credit and then charges a small
+monthly fee, so check its pricing page first. (Vercel also works for the frontend: `frontend/vercel.json` is included.)
 
-**Frontend on Vercel:** import the repo, set the **Root Directory to `frontend`**, add the environment variable
-`VITE_API_URL=https://<your-api>.onrender.com`, deploy. Then put the Vercel URL into Render's `CORS_ALLOWED_ORIGINS`.
+1. **API service:** New Project > Deploy from GitHub repo > pick this repo. In the service's **Settings > Root
+   Directory** enter `backend`. Under **Variables** add:
+   `ORS_API_KEY` (your free key), `DJANGO_SECRET_KEY` (any long random string), `DJANGO_DEBUG=0`,
+   `DJANGO_ALLOWED_HOSTS=.up.railway.app`. Under **Settings > Networking** click **Generate Domain**.
+   Start command and Python version come from `backend/railway.json` and `backend/.python-version`.
+2. **Frontend service:** in the same project, New > GitHub Repo > the same repo, **Root Directory** `frontend`.
+   Variable: `VITE_API_URL=https://<api-domain>.up.railway.app` (set it before the first build, it is baked in at build
+   time). Generate a domain.
+3. Back on the API service add `CORS_ALLOWED_ORIGINS=https://<frontend-domain>.up.railway.app` (no trailing slash)
+   and let it redeploy.
+4. Open the frontend URL and run a search. `GET <api-domain>/api/health/` should answer `{"status":"ok"}`.
 
 ## Assumptions and known limitations
 
