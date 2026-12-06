@@ -72,9 +72,12 @@ class ViaPointTests(SimpleTestCase):
         self.assertEqual(sorted(sum(names.values(), [])), ['North Town', 'South Town'])
         self.assertNotEqual(names['left'], names['right'])
 
-    def test_a_side_without_a_city_gets_a_synthetic_detour_point(self):
+    def test_a_side_without_a_city_gets_two_synthetic_detour_points_of_growing_width(self):
         sides = side_candidates((39.0, -105.0), (39.0, -85.0), [self.CITIES[0]])
-        self.assertEqual(len(sides['left']) + len(sides['right']), 2)
-        synthetic = [c for s in sides.values() for c in s if 'detour' in c['label']]
-        self.assertEqual(len(synthetic), 1)
-        self.assertTrue(math.isfinite(synthetic[0]['lat']))
+        with_city = [s for s in sides.values() if any('detour' not in c['label'] for c in s)]
+        synthetic = [s for s in sides.values() if all('detour' in c['label'] for c in s)]
+        self.assertEqual((len(with_city), len(synthetic)), (1, 1))
+        first, second = synthetic[0]
+        self.assertTrue(math.isfinite(first['lat']) and math.isfinite(second['lat']))
+        # the second step is farther from the straight line (the line runs along latitude 39)
+        self.assertGreater(abs(second['lat'] - 39.0), abs(first['lat'] - 39.0))
