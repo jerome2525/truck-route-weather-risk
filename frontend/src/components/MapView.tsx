@@ -125,9 +125,11 @@ export function MapView({ result, selectedId, onSelectRoute, heatVisible, heatHo
   const pins = useRef<Marker[]>([])
   const resultRef = useRef(result)
   const onSelectRef = useRef(onSelectRoute)
+  const selectedRef = useRef(selectedId)
   const [ready, setReady] = useState(false)
   resultRef.current = result
   onSelectRef.current = onSelectRoute
+  selectedRef.current = selectedId
 
   // Create the map once. Everything after this only updates data and paint properties.
   useEffect(() => {
@@ -140,11 +142,13 @@ export function MapView({ result, selectedId, onSelectRoute, heatVisible, heatHo
         if (id) onSelectRef.current(id)
       })
       map.on('click', 'checkpoints', (e: MapLayerMouseEvent) => {
-        const p = e.features?.[0]?.properties
         const current = resultRef.current
-        if (!p || !current) return
+        if (!current || !e.features?.length) return
+        // Routes that share a road share checkpoint spots: prefer the route that is in focus.
+        const feature = e.features.find((f) => f.properties?.routeId === selectedRef.current) ?? e.features[0]
+        const p = feature.properties
         new Popup({ offset: 10, maxWidth: '280px' })
-          .setLngLat((e.features![0].geometry as GeoJSON.Point).coordinates as [number, number])
+          .setLngLat((feature.geometry as GeoJSON.Point).coordinates as [number, number])
           .setDOMContent(popupContent(current, p.routeId, p.number))
           .addTo(map)
       })
@@ -155,6 +159,7 @@ export function MapView({ result, selectedId, onSelectRoute, heatVisible, heatHo
       setReady(true)
     })
     mapRef.current = map
+    if (import.meta.env.DEV) (window as unknown as { __map: MapLibreMap }).__map = map // handy for manual checks in dev only
     return () => {
       setReady(false)
       map.remove()
