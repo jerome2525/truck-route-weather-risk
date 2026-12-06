@@ -13,7 +13,7 @@ and clarity over extra features. Limit was 4 days / 16 work hours. Deliverables:
 - DONE: backend (51 tests, `cd backend && python manage.py test`), frontend, README, railway.json (backend + frontend), vercel.json (optional).
 - VERIFIED LIVE (2026-12-06): Chicago->Denver, Dallas->Atlanta (real severe/no-travel weather), Chicago->Cleveland.
   Browser flow checked in headless Chrome: autocomplete, submit, 3 cards, heatmap slider, popup, toggle, offline error.
-- NOT DONE: GitHub remote/push (user creates the repo), hosted deployment (needs the user's Render/Vercel accounts),
+- NOT DONE: GitHub remote/push (user creates the repo), hosted deployment (needs the user's Railway account),
   Loom recording. No frontend unit tests (backend has the required risk/ranking/API tests).
 - `backend/.env` holds the user's ORS key (gitignored). Never print or commit it.
 
